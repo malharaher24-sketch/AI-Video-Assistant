@@ -1,4 +1,3 @@
-# AI-Video-Assistant
 # 🎥 AI Video Assistant
 <div align="center">
 
