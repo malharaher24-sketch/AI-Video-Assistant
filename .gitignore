@@ -1,0 +1,18 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# Downloads
+downloades/
+
+# Vector database
+vector_db/
+
+# macOS
+.DS_Store
