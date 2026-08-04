@@ -93,7 +93,6 @@ This project demonstrates practical applications of modern Generative AI technol
 
 # 📸 Application Preview
 
-> Add screenshots here after deployment.
 
 ### Home Page
 
