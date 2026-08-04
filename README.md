@@ -1,10 +1,5 @@
 # AI-Video-Assistant
 # 🎥 AI Video Assistant
-<img width="2560" height="1533" alt="image" src="https://github.com/user-attachments/assets/8a0f4eda-66fa-4ea0-a422-0d4ca2725296" />
-<img width="1600" height="959" alt="image" src="https://github.com/user-attachments/assets/752abf85-e82c-4439-ba0c-1bc1991d26dd" />
-
-
-
 <div align="center">
 
 ### 🚀 AI-Powered Video Meeting Intelligence Platform
@@ -103,15 +98,24 @@ This project demonstrates practical applications of modern Generative AI technol
 
 ### Home Page
 
-<img src="images/home.png" width="900">
+<img width="1463" height="877" alt="image" src="https://github.com/user-attachments/assets/beef30d1-64b0-4f73-b0b3-6a636579bada" />
+
 
 ### Summary Dashboard
 
-<img src="images/summary.png" width="900">
+<img width="2560" height="1533" alt="image" src="https://github.com/user-attachments/assets/b5053241-73dd-46d4-b678-562659006d0d" />
+
 
 ### Chat Interface
 
-<img src="images/chat.png" width="900">
+<img width="1468" height="877" alt="image" src="https://github.com/user-attachments/assets/f7744c3a-9d18-4eee-8012-80c334232f30" /> 
+
+
+### Transcription of complete video
+
+<img width="1462" height="877" alt="image" src="https://github.com/user-attachments/assets/2b7965fa-c73b-48b0-94da-920600e17863" />
+
+
 
 ---
 
