@@ -344,9 +344,9 @@ Feel free to fork this repository and submit pull requests.
 
 ---
 
-# 📄 License
+## Acknowledgements
 
-This project is released under the MIT License.
+This project was built as a learning project inspired by publicly available educational resources and further customized with additional features, UI improvements, and integrations to deepen my understanding of AI application development.
 
 ---
 
