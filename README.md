@@ -209,7 +209,7 @@ AI-Video-Assistant/
 ## Clone Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/AI-Video-Assistant.git
+https://github.com/malharaher24-sketch/AI-Video-Assistant
 ```
 
 ---
