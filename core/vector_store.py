@@ -1,6 +1,7 @@
+from functools import lru_cache
 import os 
 from langchain_chroma import Chroma 
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
@@ -8,6 +9,7 @@ CHROMA_DIR = "vector_db"
 COLLECTION_NAME = "meeting_transcript"
 EMBEDDING_MODEL  = "all-MiniLM-L6-v2"
 
+@lru_cache(maxsize=1)
 def get_embeddings():
     return HuggingFaceEmbeddings(
         model_name = EMBEDDING_MODEL,
@@ -51,8 +53,14 @@ def load_vector_store() ->Chroma:
 
     return vector_store
 
-def get_retriever(vector_store : Chroma, k :int = 4):
+
+def get_retriever(vector_store: Chroma, k: int = 6):
+
     return vector_store.as_retriever(
-        search_type = 'similarity',
-        search_kwargs = {"k":k}
+        search_type="mmr",
+        search_kwargs={
+            "k": k,
+            "fetch_k": 20,
+            "lambda_mult": 0.5
+        }
     )

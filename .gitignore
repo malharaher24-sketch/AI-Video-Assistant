@@ -1,18 +1,20 @@
-# Environment variables
+# Environment variables and secrets
 .env
+.streamlit/secrets.toml
 
-# Python
+# Python cache
 __pycache__/
-*.pyc
+*.py[cod]
 
 # Virtual environment
 .venv/
 
-# Downloads
+# Downloaded audio and temporary files
+downloads/
 downloades/
 
 # Vector database
 vector_db/
 
 # macOS
-.DS_Store 
+.DS_Store

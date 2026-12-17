@@ -1,0 +1,28 @@
+
+# Streamlit application
+streamlit==1.60.0
+
+# Audio downloading and processing
+yt-dlp==2026.10.26
+pydub==0.25.1
+
+# Speech transcription
+openai-whisper==20250625
+torch==2.13.0
+
+# LangChain core and integrations
+langchain-huggingface==1.2.2
+langchain-core==1.5.3
+langchain-community==0.4.2
+langchain-chroma==1.1.0
+langchain-text-splitters==1.1.2
+langchain-ollama==1.1.0
+langchain-google-genai==4.3.0
+
+# Vector database and embeddings
+chromadb==1.5.9
+sentence-transformers==5.6.1
+
+# Utilities
+python-dotenv==1.2.2
+requests==2.34.2

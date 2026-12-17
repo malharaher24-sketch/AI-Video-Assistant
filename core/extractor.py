@@ -1,21 +1,13 @@
 
 # Action items, decisions, and questions
 
-from langchain_ollama import ChatOllama
+from core.llm import get_llm
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough, RunnableLambda
 
-
-def get_llm():
-    return ChatOllama(
-        model="gemma3:4b",
-        temperature=0.2,
-    )
-
-
 def build_chain(system_prompt: str):
-    llm = get_llm()
+    llm = get_llm(temperature=0.2)
 
     return (
         RunnablePassthrough()

@@ -21,9 +21,9 @@ import streamlit as st
 import streamlit.components.v1 as components
 from dotenv import load_dotenv
 
-from main import run_pipeline
-
 load_dotenv()
+
+from main import run_pipeline
 
 st.set_page_config(
     page_title="AI Video Assistant",
@@ -565,42 +565,57 @@ else:
                 height=50,
             )
 
+
+
     # ---------------- Chat tab ----------------
     with tab_chat:
+
         rag_chain = result.get("rag_chain")
 
-        chat_html = ['<div class="chat-scroll">']
+        # Display previous conversation
         if not st.session_state.chat_history:
-            chat_html.append(
-                '<div style="text-align:center; color:var(--text-faint); padding:2rem 0;">'
-                "Ask anything about this video — try “what were the key decisions?”</div>"
+            st.info(
+                "Ask anything about this video. "
+                "Try: What are the key decisions?"
             )
-        for q, a in st.session_state.chat_history:
-            q_safe = q.replace("<", "&lt;").replace(">", "&gt;")
-            a_safe = a.replace("<", "&lt;").replace(">", "&gt;")
-            chat_html.append(
-                f"""
-                <div class="chat-row user">
-                    <div class="avatar user">🧑</div>
-                    <div class="bubble user">{q_safe}</div>
-                </div>
-                <div class="chat-row bot">
-                    <div class="avatar bot">🤖</div>
-                    <div class="bubble bot">{a_safe}</div>
-                </div>
-                """
-            )
-        chat_html.append("</div>")
-        st.markdown("".join(chat_html), unsafe_allow_html=True)
 
+        for question_text, answer_text in st.session_state.chat_history:
+
+            with st.chat_message("user"):
+                st.markdown(question_text)
+
+            with st.chat_message("assistant"):
+                st.markdown(answer_text)
+
+        # User input
         question = st.chat_input("Ask something about this video...")
-        if question:
-            with st.spinner("🤖 Thinking..."):
-                try:
-                    from core.rag_engine import ask_question
 
-                    answer = ask_question(rag_chain, question)
-                except Exception as e:
-                    answer = f"⚠️ Error answering question: {e}"
-            st.session_state.chat_history.append((question, answer))
+        if question:
+
+            with st.chat_message("user"):
+                st.markdown(question)
+
+            with st.chat_message("assistant"):
+
+                with st.spinner("🤖 Thinking..."):
+
+                    try:
+                        from core.rag_engine import ask_question
+
+                        answer = ask_question(
+                            rag_chain,
+                            question,
+                            st.session_state.chat_history
+                        )
+
+                    except Exception as e:
+                        answer = f"⚠️ Error answering question: {e}"
+
+                st.markdown(answer)
+
+            # Save conversation
+            st.session_state.chat_history.append(
+                (question, answer)
+            )
+
             st.rerun()
