@@ -1,4 +1,3 @@
-
 import whisper
 import os
 import requests
@@ -6,7 +5,7 @@ from pydub import AudioSegment
 
 
 # Sarvam's sync STT-translate API rejects audio longer than 30s.
-# We slice each chunk into 25s pieces (with a 5s safety margin) before sending.
+# We slice each chunk into 25s pieces before sending.
 SARVAM_PIECE_SECONDS = 25
 
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
@@ -18,7 +17,6 @@ _model = None
 
 
 def load_model():
-
     global _model
 
     if _model is None:
@@ -33,9 +31,13 @@ def transcribe_chunk_whisper(chunk_path: str) -> str:
 
     model = load_model()
 
-    print(chunk_path)
+    print(f"Whisper processing: {chunk_path}")
     print("Chunk exists:", os.path.exists(chunk_path))
-    print("Chunk size:", os.path.getsize(chunk_path))
+
+    if not os.path.exists(chunk_path):
+        raise FileNotFoundError(f"Audio chunk not found: {chunk_path}")
+
+    print("Chunk size:", os.path.getsize(chunk_path), "bytes")
 
     result = model.transcribe(chunk_path, task="transcribe")
 
@@ -43,7 +45,7 @@ def transcribe_chunk_whisper(chunk_path: str) -> str:
 
 
 def _send_to_sarvam(piece_path: str) -> str:
-    """Send one ≤30s WAV file to Sarvam and return the English transcript."""
+    """Send one <=30s WAV file to Sarvam and return the English transcript."""
 
     api_key = os.getenv("SARVAM_API_KEY")
 
@@ -74,7 +76,7 @@ def _send_to_sarvam(piece_path: str) -> str:
         )
 
     if not response.ok:
-        print(f"\n❌ Sarvam returned {response.status_code}")
+        print(f"\nSarvam returned {response.status_code}")
         print(f"Response body: {response.text}\n")
         response.raise_for_status()
 
@@ -83,8 +85,8 @@ def _send_to_sarvam(piece_path: str) -> str:
 
 def transcribe_chunk_sarvam(chunk_path: str) -> str:
     """
-    Sarvam sync API only accepts ≤30s audio. We split this chunk into
-    25-second pieces, send each separately, and join the transcripts.
+    Sarvam sync API only accepts <=30s audio.
+    Split the chunk into 25-second pieces and join transcripts.
     """
 
     audio = AudioSegment.from_wav(chunk_path)
@@ -101,7 +103,7 @@ def transcribe_chunk_sarvam(chunk_path: str) -> str:
         piece.export(piece_path, format="wav")
 
         try:
-            print(f"  → Sarvam piece {i + 1}/{total_pieces} ...")
+            print(f"  Sarvam piece {i + 1}/{total_pieces} ...")
             full_text += _send_to_sarvam(piece_path) + " "
 
         finally:
@@ -113,9 +115,9 @@ def transcribe_chunk_sarvam(chunk_path: str) -> str:
 
 def transcribe_chunk(chunk_path: str, language: str = "english") -> str:
     """
-    Route one chunk to Whisper or Sarvam depending on language choice.
-    - english  → Whisper (local model)
-    - hinglish → Sarvam (translates to English while transcribing)
+    Route one chunk depending on language:
+    English -> Whisper
+    Hinglish -> Sarvam
     """
 
     if language.lower() == "hinglish":
@@ -129,16 +131,34 @@ def transcribe_all(chunks: list, language: str = "english") -> str:
     full_transcript = ""
 
     engine = "Sarvam AI" if language.lower() == "hinglish" else "Whisper"
+
     print(f"Using {engine} for transcription.")
+    print(f"Total chunks to process: {len(chunks)}")
 
     for i, chunk in enumerate(chunks):
 
-        print(f"Transcribing chunk {i + 1}/{len(chunks)}...")
+        print(f"\nTranscribing chunk {i + 1}/{len(chunks)}...")
+        print(f"Chunk path: {chunk}")
 
-        text = transcribe_chunk(chunk, language=language)
+        try:
+            text = transcribe_chunk(chunk, language=language)
 
-        full_transcript += text + " "
+            print(
+                f"Chunk {i + 1} transcription successful. "
+                f"Characters: {len(text)}"
+            )
 
-    print("Transcription complete.")
+            full_transcript += text + " "
+
+        except Exception as e:
+
+            print(f"\nERROR in chunk {i + 1}: {chunk}")
+            print(f"Error type: {type(e).__name__}")
+            print(f"Error details: {e}")
+
+            raise
+
+    print("\nTranscription complete.")
+    print(f"Total transcript characters: {len(full_transcript)}")
 
     return full_transcript.strip()
