@@ -3,7 +3,7 @@
 streamlit==1.60.0
 
 # Audio downloading and processing
-yt-dlp==2026.10.26
+yt-dlp==2026.12.12
 pydub==0.25.1
 
 # Speech transcription
