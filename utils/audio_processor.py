@@ -25,9 +25,10 @@ def download_youtube_audio(url: str) -> str:
     output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
 
     ydl_opts = {
-        "format": "bestaudio/best",
+        "format": "bestaudio/best/bestvideo+bestaudio",
         "js_runtimes": {"node": {}},
         "remote_components": ["ejs:github"],
+        "extractor_args": {"youtube": {"player_client": ["web", "android"]}},
         "outtmpl": output_path,
         "postprocessors": [
             {
@@ -96,6 +97,7 @@ def process_input(source: str) -> list:
         print(chunk, os.path.getsize(chunk))
     print(f"Audio ready — {len(chunks)} chunk(s) created.")
     return chunks
+
 
 
 
