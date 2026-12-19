@@ -24,11 +24,10 @@ def _get_cookie_file() -> str | None:
 def download_youtube_audio(url: str) -> str:
     output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
 
-    ydl_opts = {
-        "format": "bestaudio/best/bestvideo+bestaudio",
+        ydl_opts = {
         "js_runtimes": {"node": {}},
         "remote_components": ["ejs:github"],
-        "extractor_args": {"youtube": {"player_client": ["web", "android"]}},
+        "extractor_args": {"youtube": {"player_client": ["tv", "web_safari"]}},
         "outtmpl": output_path,
         "postprocessors": [
             {
@@ -39,6 +38,7 @@ def download_youtube_audio(url: str) -> str:
         ],
         "quiet": True,
     }
+
 
     cookie_file = _get_cookie_file()
     if cookie_file and os.path.exists(cookie_file):
