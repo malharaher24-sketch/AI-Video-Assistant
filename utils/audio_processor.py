@@ -24,7 +24,7 @@ def _get_cookie_file() -> str | None:
 def download_youtube_audio(url: str) -> str:
     output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
 
-        ydl_opts = {
+    ydl_opts = {
         "js_runtimes": {"node": {}},
         "remote_components": ["ejs:github"],
         "extractor_args": {"youtube": {"player_client": ["tv", "web_safari"]}},
@@ -38,7 +38,6 @@ def download_youtube_audio(url: str) -> str:
         ],
         "quiet": True,
     }
-
 
     cookie_file = _get_cookie_file()
     if cookie_file and os.path.exists(cookie_file):
@@ -97,6 +96,7 @@ def process_input(source: str) -> list:
         print(chunk, os.path.getsize(chunk))
     print(f"Audio ready — {len(chunks)} chunk(s) created.")
     return chunks
+
 
 
 
