@@ -1,8 +1,8 @@
 import os
+import time
 import requests
 import streamlit as st
 from pydub import AudioSegment
-
 
 def get_youtube_transcript(url: str) -> str:
     """Fetches YouTube transcript via Supadata API (bypasses cloud IP blocks)."""
@@ -10,12 +10,28 @@ def get_youtube_transcript(url: str) -> str:
     if not api_key:
         raise ValueError("Missing SUPADATA_API_KEY in Streamlit Secrets.")
 
+    headers = {"x-api-key": api_key}
+    endpoint = "https://api.supadata.ai/v1/transcript"
+
     response = requests.get(
-        "https://supadata.ai",
+        endpoint,
         params={"url": url, "text": "true"},
-        headers={"x-api-key": api_key},
+        headers=headers,
         timeout=30,
     )
+
+    if response.status_code == 202:
+        # Async job for longer videos (>20 min) or AI-generated transcripts
+        job_id = response.json().get("jobId")
+        for _ in range(30):
+            time.sleep(2)
+            poll = requests.get(f"{endpoint}/{job_id}", headers=headers, timeout=30)
+            poll_data = poll.json()
+            if poll_data.get("status") == "completed":
+                return poll_data.get("content", "")
+            elif poll_data.get("status") == "failed":
+                raise RuntimeError(f"Supadata job failed: {poll_data}")
+        raise TimeoutError("Timed out waiting for transcript generation.")
 
     if response.status_code != 200:
         raise RuntimeError(f"Transcript API error ({response.status_code}): {response.text}")
@@ -55,6 +71,7 @@ def process_input(source: str) -> list:
     chunks = chunk_audio(wav_path)
     print(f"Audio ready — {len(chunks)} chunk(s) created.")
     return chunks
+
 
 
 
