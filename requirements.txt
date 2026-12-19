@@ -1,6 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 
 # Streamlit application
-streamlit==1.60.0
+streamlit==1.45.0
+starlette<1.0.0
 
 # Audio downloading and processing
 yt-dlp==2026.12.12
