@@ -1,58 +1,30 @@
 import os
-import yt_dlp
+import re
 from pydub import AudioSegment
-
-DOWNLOAD_DIR = "downloades"
-os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+from youtube_transcript_api import YouTubeTranscriptApi
 
 
-def _get_cookie_file() -> str | None:
-    """Loads YT_COOKIES from Streamlit secrets into a temp file if available."""
-    try:
-        import streamlit as st
+def extract_video_id(url: str) -> str:
+    """Extracts the 11-character YouTube video ID from any YouTube URL."""
+    patterns = [
+        r"(?:v=|\/)([0-9A-Za-z_-]{11}).*",
+        r"youtu\.be\/([0-9A-Za-z_-]{11})",
+        r"shorts\/([0-9A-Za-z_-]{11})",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, url)
+        if match:
+            return match.group(1)
+    raise ValueError("Could not extract a valid YouTube Video ID from the URL.")
 
-        if "YT_COOKIES" in st.secrets:
-            cookie_path = "/tmp/yt_cookies.txt"
-            with open(cookie_path, "w", encoding="utf-8") as f:
-                f.write(st.secrets["YT_COOKIES"])
-            return cookie_path
-    except Exception:
-        pass
-    return None
 
-
-def download_youtube_audio(url: str) -> str:
-    output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
-
-    ydl_opts = {
-        "js_runtimes": {"node": {}},
-        "remote_components": ["ejs:github"],
-        "extractor_args": {"youtube": {"player_client": ["tv", "web_safari"]}},
-        "outtmpl": output_path,
-        "postprocessors": [
-            {
-                "key": "FFmpegExtractAudio",
-                "preferredcodec": "wav",
-                "preferredquality": "192",
-            }
-        ],
-        "quiet": True,
-    }
-
-    cookie_file = _get_cookie_file()
-    if cookie_file and os.path.exists(cookie_file):
-        ydl_opts["cookiefile"] = cookie_file
-
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(url, download=True)
-        base = ydl.prepare_filename(info)
-
-    filename = os.path.splitext(base)[0] + ".wav"
-
-    print("Downloaded:", filename)
-    print("Exists:", os.path.exists(filename))
-
-    return filename
+def get_youtube_transcript(url: str) -> str:
+    """Fetches the transcript directly from YouTube without downloading audio."""
+    video_id = extract_video_id(url)
+    ytt_api = YouTubeTranscriptApi()
+    transcript_list = ytt_api.fetch(video_id, languages=["en", "hi", "en-IN", "en-US", "en-GB"])
+    full_text = " ".join(snippet.text for snippet in transcript_list)
+    return full_text
 
 
 def convert_to_wav(input_path: str) -> str:
@@ -80,15 +52,8 @@ def chunk_audio(wav_path: str, chunk_minutes: int = 10) -> list:
 
 
 def process_input(source: str) -> list:
-    if source.startswith("http://") or source.startswith("https://"):
-        print("Detected YouTube URL. Downloading audio...")
-        wav_path = download_youtube_audio(source)
-        print("Downloaded file:", wav_path)
-        print("Exists:", os.path.exists(wav_path))
-        print("Size:", os.path.getsize(wav_path))
-    else:
-        print("Detected local file. Converting to WAV...")
-        wav_path = convert_to_wav(source)
+    print("Detected local file. Converting to WAV...")
+    wav_path = convert_to_wav(source)
 
     print("Chunking audio...")
     chunks = chunk_audio(wav_path)
