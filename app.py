@@ -319,80 +319,45 @@ with st.sidebar:
     )
 
 # ==============================================================================
-# PIPELINE EXECUTION WITH STAGED PROGRESS UI
-# Note: run_pipeline is one blocking backend call — we run it on a background
-# thread purely so the sidebar can show a rotating "what's likely happening"
-# progress indicator. The stage list is illustrative UX, not a hook into real
-# backend events, since the backend function itself is not modified.
+# PIPELINE EXECUTION
 # ==============================================================================
-STAGES = [
-    ("📥", "Loading source"),
-    ("🎧", "Extracting / converting audio"),
-    ("📝", "Transcribing"),
-    ("🧠", "Generating summary"),
-    ("✅", "Extracting action items & decisions"),
-    ("📚", "Building knowledge base"),
-    ("✨", "Ready"),
-]
 
 if run_clicked and source:
     reset_state()
 
-    result_box = {}
-    error_box = {}
-
-    def _worker():
-        try:
-            result_box["result"] = run_pipeline(source, language)
-        except Exception as e:
-            error_box["error"] = e
-            error_box["trace"] = traceback.format_exc()
-
     start_time = time.time()
-    thread = threading.Thread(target=_worker, daemon=True)
-    thread.start()
 
-    stage_idx = 0
-    approx_stage_seconds = 4
-    while thread.is_alive():
-        lines = []
-        for i, (icon, label) in enumerate(STAGES[:-1]):
-            if i < stage_idx:
-                lines.append(f'<div class="stage-row stage-done"><span class="stage-icon">✔️</span>{label}</div>')
-            elif i == stage_idx:
-                lines.append(f'<div class="stage-row stage-active"><span class="stage-icon">{icon}</span>{label}…</div>')
-            else:
-                lines.append(f'<div class="stage-row stage-pending"><span class="stage-icon">{icon}</span>{label}</div>')
-        progress_slot.markdown(
-            f'<div class="glass-card" style="margin-top:.8rem;">{"".join(lines)}</div>', unsafe_allow_html=True
-        )
-        time.sleep(approx_stage_seconds)
-        stage_idx = min(stage_idx + 1, len(STAGES) - 2)
+    try:
+        with st.status(
+            "Running AI Video Assistant...",
+            expanded=True,
+        ) as status:
 
-    thread.join()
-    elapsed = time.time() - start_time
+            st.write("Processing source and generating transcript...")
+            st.write("Generating title, summary and insights...")
+            st.write("Building knowledge base...")
 
-    if uploaded_path and os.path.exists(uploaded_path):
-        try:
-            os.remove(uploaded_path)
-        except OSError:
-            pass
+            result = run_pipeline(source, language)
 
-    if "error" in error_box:
-        progress_slot.empty()
-        st.error(f"Pipeline failed: {error_box['error']}")
-        st.code(error_box["trace"])
-    else:
-        done_lines = "".join(
-            f'<div class="stage-row stage-done"><span class="stage-icon">✔️</span>{label}</div>'
-            for _, label in STAGES
-        )
-        progress_slot.markdown(
-            f'<div class="glass-card" style="margin-top:.8rem;">{done_lines}</div>', unsafe_allow_html=True
-        )
-        st.session_state.result = result_box["result"]
-        st.session_state.processing_time = elapsed
+            status.update(
+                label="Pipeline completed successfully!",
+                state="complete",
+                expanded=False,
+            )
 
+        st.session_state.result = result
+        st.session_state.processing_time = time.time() - start_time
+
+    except Exception as e:
+        st.error(f"Pipeline failed: {e}")
+        st.code(traceback.format_exc())
+
+    finally:
+        if uploaded_path and os.path.exists(uploaded_path):
+            try:
+                os.remove(uploaded_path)
+            except OSError:
+                pass
 # ==============================================================================
 # MAIN CONTENT
 # ==============================================================================

@@ -105,23 +105,16 @@ def create_rag_chain(retriever, llm):
 
 
 def build_rag_chain(transcript: str):
-
     vector_store = build_vector_store(transcript)
-
-    retriever = get_retriever(vector_store, k=6)
-
+    retriever = get_retriever(vector_store, k=4)
     llm = get_llm()
 
     return create_rag_chain(retriever, llm)
 
 
-def load_rag_chain():
-
-    vector_store = load_vector_store()
-
-    # Pass the vector store explicitly.
-    retriever = get_retriever(vector_store, k=6)
-
+def load_rag_chain(transcript: str):
+    vector_store = load_vector_store(transcript)
+    retriever = get_retriever(vector_store, k=4)
     llm = get_llm()
 
     return create_rag_chain(retriever, llm)

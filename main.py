@@ -4,62 +4,44 @@ load_dotenv()
 
 from utils.audio_processor import process_input, get_youtube_transcript
 from core.transcriber import transcribe_all
-from core.summarize import summarize, generate_title
-from core.extractor import extract_action_items, extract_key_decisions, extract_questions
-from core.rag_engine import build_rag_chain, ask_question
+from core.analyzer import analyze_transcript
+from core.rag_engine import build_rag_chain
 
 
 def run_pipeline(source: str, language: str = "english") -> dict:
-    print("starting AI Video Assistant")
+    print("Starting AI Video Assistant...", flush=True)
 
-    if source.startswith("http://") or source.startswith("https://"):
-        print("Detected YouTube URL. Fetching transcript directly...")
+    if source.startswith(("http://", "https://")):
+        print("Fetching YouTube transcript...", flush=True)
         transcript = get_youtube_transcript(source)
     else:
+        print("Processing uploaded audio/video...", flush=True)
         chunks = process_input(source)
         transcript = transcribe_all(chunks, language)
 
-    print(f"raw transcription (first 300 characters) {transcript[:300]}")
+    if not transcript or not transcript.strip():
+        raise ValueError("Could not generate a valid transcript.")
 
-    title = generate_title(transcript)
-    summary = summarize(transcript)
-    action_item = extract_action_items(transcript)
-    decisions = extract_key_decisions(transcript)
-    questions = extract_questions(transcript)
+    print(
+        f"Transcript generated: {len(transcript)} characters",
+        flush=True,
+    )
+
+    print("Generating title, summary and insights...", flush=True)
+    analysis = analyze_transcript(transcript)
+
+    print("Building knowledge base...", flush=True)
     rag_chain = build_rag_chain(transcript)
 
+    print("Knowledge base completed.", flush=True)
+    print("Pipeline completed successfully.", flush=True)
+
     return {
-        "title": title,
+        "title": analysis["title"],
         "transcript": transcript,
-        "summary": summary,
-        "action_items": action_item,
-        "key_decisions": decisions,
-        "open_questions": questions,
+        "summary": analysis["summary"],
+        "action_items": analysis["action_items"],
+        "key_decisions": analysis["key_decisions"],
+        "open_questions": analysis["open_questions"],
         "rag_chain": rag_chain,
     }
-
-
-if __name__ == "__main__":
-    source = input("Enter YouTube URL or local file path: ").strip()
-    language = input("Language (english/hinglish): ").strip() or "english"
-    result = run_pipeline(source, language)
-
-    print("\n" + "=" * 60)
-    print(f"📌 Title: {result['title']}")
-    print(f"\n📋 Summary:\n{result['summary']}")
-    print(f"\n✅ Action Items:\n{result['action_items']}")
-    print(f"\n🔑 Key Decisions:\n{result['key_decisions']}")
-    print(f"\n❓ Open Questions:\n{result['open_questions']}")
-    print("=" * 60)
-
-    print("\n💬 Chat with your meeting (type 'exit' to quit)\n")
-    rag_chain = result["rag_chain"]
-    while True:
-        question = input("You: ").strip()
-        if question.lower() in ["exit", "quit", "q"]:
-            print("👋 Goodbye!")
-            break
-        if not question:
-            continue
-        answer = ask_question(rag_chain, question)
-        print(f"\n🤖 Assistant: {answer}\n")
